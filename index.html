@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#05070d" />
+  <title>STARWING // Last Light</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="3D space flight combat"></canvas>
+
+    <div class="fx-layer fx-vignette"></div>
+    <div class="fx-layer fx-scanlines"></div>
+    <div id="damage-overlay" class="fx-layer"></div>
+
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-block mission-id">
+          <span class="hud-label">SECTOR</span>
+          <div class="mission-line">
+            <span id="hud-code" class="hud-code">01</span>
+            <span id="hud-name" class="hud-name">CORNERIA SKIES</span>
+          </div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-label">
+            <span>VECTOR PROGRESS</span>
+            <span id="hud-progress-text">00%</span>
+          </div>
+          <div class="progress-track"><div id="hud-progress-fill"></div></div>
+        </div>
+
+        <div class="hud-block score-block">
+          <span class="hud-label">SCORE</span>
+          <div class="score-line">
+            <span id="hud-score">0000000</span>
+            <span id="hud-combo" class="hud-combo">x1</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="boss-bar" class="boss-bar hidden">
+        <div class="boss-head">
+          <span class="boss-alert">CAPITAL TARGET</span>
+          <span id="boss-name">DREADWING</span>
+          <span id="boss-sub">ORBITAL CARRIER</span>
+        </div>
+        <div class="boss-track"><div id="boss-fill"></div></div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="status-panel">
+          <div class="status-head">
+            <span class="hud-label">SHIELD</span>
+            <span id="shield-value">100</span>
+          </div>
+          <div class="shield-track"><div id="shield-fill"></div></div>
+          <div class="status-foot">
+            <span class="hud-label">ARWING</span>
+            <span id="lives" class="lives"></span>
+          </div>
+        </div>
+
+        <div class="weapon-panel">
+          <div class="weapon-row">
+            <span class="hud-label">LOCK-ON</span>
+            <span id="missile-label">READY</span>
+          </div>
+          <div class="missile-track"><div id="missile-fill"></div></div>
+          <div class="weapon-row speed-row">
+            <span class="hud-label">VELOCITY</span>
+            <span id="speed-value">000</span>
+          </div>
+          <div class="speed-track"><div id="speed-fill"></div></div>
+          <div id="overdrive-indicator" class="overdrive">OVERDRIVE 0</div>
+        </div>
+      </div>
+
+      <button id="mute-btn" class="hud-mute" type="button">AUDIO ON</button>
+
+      <div id="reticle" class="reticle" aria-hidden="true">
+        <span class="reticle-dot"></span>
+        <span class="reticle-ring"></span>
+        <span class="reticle-bracket tl"></span>
+        <span class="reticle-bracket tr"></span>
+        <span class="reticle-bracket bl"></span>
+        <span class="reticle-bracket br"></span>
+      </div>
+      <div id="lock-box" class="lock-box" aria-hidden="true">
+        <span class="lock-corner tl"></span>
+        <span class="lock-corner tr"></span>
+        <span class="lock-corner bl"></span>
+        <span class="lock-corner br"></span>
+        <span id="lock-label" class="lock-label">TARGET // LOCK</span>
+      </div>
+      <div id="hitmarker" class="hitmarker" aria-hidden="true"></div>
+
+      <div id="toast" class="toast">
+        <span id="toast-title" class="toast-title">SHIELD +40</span>
+        <span id="toast-sub" class="toast-sub">HULL INTEGRITY RESTORED</span>
+      </div>
+
+      <div id="warning" class="warning">
+        <span id="warning-title" class="warning-title">WARNING</span>
+        <span id="warning-sub" class="warning-sub">CAPITAL SIGNATURE DETECTED</span>
+      </div>
+
+      <div id="mission-banner" class="mission-banner">
+        <span id="banner-code" class="banner-code">MISSION 01</span>
+        <span id="banner-name" class="banner-name">CORNERIA SKIES</span>
+        <span id="banner-sub" class="banner-sub">CORNERIA // HOME DEFENSE</span>
+      </div>
+
+      <div id="floaters" class="floaters" aria-hidden="true"></div>
+    </div>
+
+    <section id="screen-loading" class="screen loading-screen">
+      <div class="loading-mark">
+        <span class="loading-wing"></span>
+        <span class="loading-title">STARWING</span>
+        <span class="loading-sub">INITIALIZING NAVIGATION</span>
+        <span class="loading-line"></span>
+      </div>
+    </section>
+
+    <section id="screen-menu" class="screen menu-screen hidden">
+      <div class="menu-shell">
+        <div class="menu-copy">
+          <div class="eyebrow">NOVA DEFENSE INITIATIVE <span>//</span> OUTER RIM</div>
+          <h1 class="game-title"><span>STAR</span>WING</h1>
+          <div class="title-rule"><i></i><span>LAST LIGHT</span><i></i></div>
+          <p class="menu-lede">
+            The Venom fleet has broken the outer line. One pilot, one prototype,
+            five sectors between home and the dark.
+          </p>
+          <div class="menu-actions">
+            <button id="btn-campaign" class="btn btn-primary" type="button">
+              <span>START CAMPAIGN</span>
+              <small>MISSION 01</small>
+            </button>
+            <button id="btn-select" class="btn" type="button">MISSION SELECT</button>
+            <button id="btn-controls" class="btn btn-ghost" type="button">CONTROLS</button>
+          </div>
+          <div class="menu-meta">
+            <span>HIGH SCORE <strong id="menu-highscore">0000000</strong></span>
+            <span>BUILD 1.0 // ARCADE FLIGHT SYSTEM</span>
+          </div>
+        </div>
+
+        <aside class="menu-side">
+          <div class="side-kicker">ACTIVE FRONT</div>
+          <div class="side-route">VENOM GATE</div>
+          <p>
+            Five sectors. Five capital ships. No reinforcements.
+            Keep your shield up, chain kills for score and stay on the vector.
+          </p>
+          <div class="side-stats">
+            <div><strong>05</strong><span>SECTORS</span></div>
+            <div><strong>05</strong><span>BOSSES</span></div>
+            <div><strong>∞</strong><span>RETRIES</span></div>
+          </div>
+          <div class="side-tip"><span>FLIGHT TIP</span> Double-tap A or D to barrel roll through enemy fire.</div>
+        </aside>
+      </div>
+      <footer class="menu-footer">
+        <span>MOUSE + KEYBOARD</span>
+        <span>THREE.JS // NO ASSETS // ALL PROCEDURAL</span>
+        <span>STAY ON TARGET</span>
+      </footer>
+    </section>
+
+    <section id="screen-missions" class="screen panel-screen hidden">
+      <div class="panel-shell">
+        <header class="panel-head">
+          <div>
+            <div class="eyebrow">ROUTE MAP <span>//</span> ALL SECTORS OPEN</div>
+            <h2>MISSION SELECT</h2>
+          </div>
+          <button id="btn-missions-back" class="btn btn-ghost" type="button">BACK</button>
+        </header>
+        <p class="panel-sub">
+          Pick an insertion point. The campaign starts at the first uncleared sector, but every route is flyable.
+        </p>
+        <div id="mission-grid" class="mission-grid"></div>
+      </div>
+    </section>
+
+    <section id="screen-briefing" class="screen panel-screen briefing-screen hidden">
+      <div class="brief-shell">
+        <div class="brief-copy">
+          <div class="brief-top">
+            <span id="brief-code">MISSION 01</span>
+            <span id="brief-route">01 / 05</span>
+          </div>
+          <h2 id="brief-name">CORNERIA SKIES</h2>
+          <div id="brief-sector" class="brief-sector">CORNERIA // HOME DEFENSE</div>
+          <p id="brief-tagline" class="brief-tagline">The home fleet is burning.</p>
+          <p id="brief-text" class="brief-text"></p>
+          <div class="brief-meta">
+            <div><span>THREAT</span><strong id="brief-threat">LOW</strong></div>
+            <div><span>CAPITAL SHIP</span><strong id="brief-boss">DREADWING</strong></div>
+          </div>
+          <div class="brief-actions">
+            <button id="btn-launch" class="btn btn-primary" type="button">
+              <span>LAUNCH</span>
+              <small>ENTER SECTOR</small>
+            </button>
+            <button id="btn-brief-back" class="btn btn-ghost" type="button">ROUTE MAP</button>
+          </div>
+        </div>
+        <aside class="brief-side">
+          <div class="brief-schematic">
+            <span class="schematic-ring r1"></span>
+            <span class="schematic-ring r2"></span>
+            <span class="schematic-ring r3"></span>
+            <span class="schematic-core"></span>
+            <span class="schematic-label">ARWING // FLIGHT CHECK</span>
+          </div>
+          <div class="checklist">
+            <div><span>01</span> KEEP THE RETICLE ON TARGET</div>
+            <div><span>02</span> CHAIN KILLS FOR SCORE MULTIPLIERS</div>
+            <div><span>03</span> BREAK MISSILES ON CAPITAL SHIPS</div>
+            <div><span>04</span> BARREL ROLL DEFLECTS FIRE</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="screen-pause" class="screen modal-screen hidden">
+      <div class="modal">
+        <div class="eyebrow">FLIGHT SUSPENDED</div>
+        <h2>PAUSED</h2>
+        <p>The vector is holding. Resume when ready.</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
+          <button id="btn-restart" class="btn" type="button">RESTART MISSION</button>
+          <button id="btn-pause-controls" class="btn" type="button">CONTROLS</button>
+          <button id="btn-abort" class="btn btn-danger" type="button">ABORT MISSION</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="screen modal-screen hidden">
+      <div class="results-card">
+        <div id="res-kicker" class="eyebrow">SECTOR 01 CLEARED</div>
+        <h2 id="res-title">SECTOR CLEARED</h2>
+        <p id="res-sub">The fleet can move.</p>
+        <div class="results-main">
+          <div class="rank-block">
+            <span>RANK</span>
+            <strong id="res-rank" data-rank="S">S</strong>
+          </div>
+          <div class="results-grid">
+            <div><span>SCORE</span><strong id="res-score">0000000</strong></div>
+            <div><span>KILLS</span><strong id="res-kills">0</strong></div>
+            <div><span>ACCURACY</span><strong id="res-acc">0%</strong></div>
+            <div><span>FLIGHT TIME</span><strong id="res-time">00:00</strong></div>
+          </div>
+          <div class="bonus-block">
+            <span>CLEAR BONUS</span>
+            <strong id="res-bonus">+0000</strong>
+          </div>
+        </div>
+        <div class="results-actions">
+          <button id="btn-next" class="btn btn-primary" type="button">NEXT SECTOR</button>
+          <button id="btn-results-replay" class="btn" type="button">REPLAY</button>
+          <button id="btn-results-menu" class="btn btn-ghost" type="button">MISSION SELECT</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-gameover" class="screen modal-screen hidden">
+      <div class="modal gameover-card">
+        <div class="eyebrow danger">SIGNAL LOST</div>
+        <h2>GAME OVER</h2>
+        <p>The Arwing is down. The sector remains hostile.</p>
+        <div class="gameover-stats">
+          <div><span>SCORE</span><strong id="go-score">0000000</strong></div>
+          <div><span>LAST VECTOR</span><strong id="go-level">01 // CORNERIA SKIES</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-go-retry" class="btn btn-primary" type="button">RETRY MISSION</button>
+          <button id="btn-go-menu" class="btn btn-ghost" type="button">RETURN TO TITLE</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-controls" class="screen panel-screen hidden">
+      <div class="panel-shell controls-shell">
+        <header class="panel-head">
+          <div>
+            <div class="eyebrow">PILOT MANUAL <span>//</span> FLIGHT SYSTEM</div>
+            <h2>CONTROLS</h2>
+          </div>
+          <button id="btn-controls-back" class="btn btn-ghost" type="button">BACK</button>
+        </header>
+        <div class="control-grid">
+          <div class="control-row"><kbd>MOUSE</kbd><span>STEER + AIM</span></div>
+          <div class="control-row"><kbd>LMB / SPACE</kbd><span>FIRE TWIN LASERS</span></div>
+          <div class="control-row"><kbd>RMB / F</kbd><span>LOCK-ON MISSILE</span></div>
+          <div class="control-row"><kbd>WASD / ARROWS</kbd><span>STEER</span></div>
+          <div class="control-row"><kbd>DOUBLE TAP A / D</kbd><span>BARREL ROLL</span></div>
+          <div class="control-row"><kbd>SHIFT</kbd><span>BOOST</span></div>
+          <div class="control-row"><kbd>CTRL</kbd><span>BRAKE</span></div>
+          <div class="control-row"><kbd>ESC / P</kbd><span>PAUSE</span></div>
+          <div class="control-row"><kbd>M</kbd><span>MUTE AUDIO</span></div>
+        </div>
+        <div class="controls-note">
+          <span>FLIGHT NOTE</span>
+          Your ship follows the mouse and the keyboard adds offset. The reticle is the aim point.
+          Barrel rolls make you briefly invulnerable and deflect nearby fire. Missiles need a lock.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    window.starwingBootError = function (message) {
+      var loading = document.getElementById("screen-loading");
+      if (!loading) return;
+      loading.classList.remove("hidden");
+      loading.innerHTML = '<div class="boot-error"><span>NAVIGATION FAILURE</span><p>' + message + '</p></div>';
+    };
+    window.__starwingBootTimer = setTimeout(function () {
+      var loading = document.getElementById("screen-loading");
+      if (!loading || loading.classList.contains("hidden")) return;
+      window.starwingBootError("The flight system did not start. Run python3 build-standalone.py, then reload.");
+    }, 6000);
+  </script>
+  <script src="./build/game.bundle.js" onerror="starwingBootError('Could not load build/game.bundle.js. Run python3 build-standalone.py.')"></script>
+</body>
+</html>
