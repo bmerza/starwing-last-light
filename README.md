@@ -109,4 +109,4 @@ The build was exercised end-to-end during development:
 
 ## License
 
-No license file is included yet. Add a license before distributing or accepting contributions.
+This project is licensed under the GNU General Public License v3.0. See [`LICENSE`](./LICENSE) for details.
